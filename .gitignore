@@ -1,0 +1,14 @@
+# Secretos y variables de entorno
+.env
+.env.*
+!.env.example
+
+# Dependencias y builds
+node_modules/
+.next/
+dist/
+__pycache__/
+.venv/
+
+# Sistema
+.DS_Store
