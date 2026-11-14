@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Prueba CoDi pey</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #0f172a; color: #f8fafc; }
+    .card { background: #1e293b; padding: 2rem; border-radius: 16px; text-align: center; max-width: 360px; width: 100%; }
+    button { background: #22c55e; color: #052e16; border: 0; padding: 12px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 1rem; }
+    canvas { margin: 1.5rem auto; display: block; border-radius: 12px; background: #fff; padding: 10px; }
+    .ok { background: #14532d; padding: 1rem; border-radius: 12px; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Prueba CoDi ($0.01)</h2>
+    <button onclick="cobrar()">Generar QR de $0.01</button>
+    <canvas id="qr" style="display:none"></canvas>
+    <div id="estado">Esperando cobro...</div>
+  </div>
+  <script>
+    const eventos = new EventSource("/api/eventos");
+    eventos.onmessage = (e) => {
+      const pago = JSON.parse(e.data);
+      document.getElementById("estado").innerHTML =
+        `<div class="ok"><strong>¡Pago confirmado!</strong><br>$${pago.amount} MXN<br>Ref: ${pago.numRef || pago.transactionId}</div>`;
+    };
+
+    async function cobrar() {
+      document.getElementById("estado").textContent = "Generando QR...";
+      const res = await fetch("/api/cobrar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: 0.01, concept: "Prueba Hackaton", numRef: "001" })
+      });
+      const data = await res.json();
+      const canvas = document.getElementById("qr");
+      canvas.style.display = "block";
+      await QRCode.toCanvas(canvas, data.qrString, { width: 240 });
+      document.getElementById("estado").textContent = "Escanea con tu app bancaria...";
+    }
+  </script>
+</body>
+</html>
