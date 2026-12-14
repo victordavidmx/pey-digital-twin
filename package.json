@@ -2,8 +2,12 @@
   "name": "mi-proyecto-pey",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
+    "start": "node server.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

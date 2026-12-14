@@ -2,44 +2,2357 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <title>Prueba CoDi pey</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AquaPay Twin · CoDi 0% Comisión</title>
   <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #0f172a; color: #f8fafc; }
-    .card { background: #1e293b; padding: 2rem; border-radius: 16px; text-align: center; max-width: 360px; width: 100%; }
-    button { background: #22c55e; color: #052e16; border: 0; padding: 12px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 1rem; }
-    canvas { margin: 1.5rem auto; display: block; border-radius: 12px; background: #fff; padding: 10px; }
-    .ok { background: #14532d; padding: 1rem; border-radius: 12px; margin-top: 1rem; }
+    :root {
+      --bg: #0b1120;
+      --bg-panel: #0d1422;
+      --bg-elevated: #121a2b;
+      --border: rgba(148, 163, 184, 0.14);
+      --cyan: #06b6d4;
+      --cyan-dim: rgba(6, 182, 212, 0.15);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(6, 182, 212, 0.1), transparent 50%),
+        radial-gradient(ellipse 60% 40% at 90% 100%, rgba(16, 185, 129, 0.07), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: "DM Sans", system-ui, sans-serif;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(320px, 400px) 1fr;
+      grid-template-rows: 1fr auto;
+      gap: 0;
+      min-height: 100vh;
+      max-height: 100vh;
+    }
+
+    .panel {
+      grid-row: 1 / 2;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.25rem 1.2rem 0.85rem;
+      border-right: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--bg-panel) 0%, rgba(11, 17, 32, 0.97) 100%);
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .brand {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .brand span { color: var(--cyan); }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .badge, .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 0.28rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--muted);
+    }
+
+    .badge.live {
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.35);
+      background: var(--emerald-dim);
+    }
+
+    .badge.off { color: var(--muted); }
+
+    .badge .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 6px currentColor;
+    }
+
+    .hdr-btn {
+      cursor: pointer;
+      font-family: inherit;
+      text-transform: none;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .hdr-btn:hover {
+      color: var(--text);
+      border-color: rgba(6, 182, 212, 0.4);
+    }
+
+    .hdr-btn.active {
+      color: var(--cyan);
+      border-color: rgba(6, 182, 212, 0.45);
+      background: var(--cyan-dim);
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 0.5rem;
+    }
+
+    .tiers {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .tier {
+      text-align: left;
+      padding: 0.7rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .tier:hover { border-color: rgba(6, 182, 212, 0.35); }
+
+    .tier.active {
+      border-color: rgba(6, 182, 212, 0.55);
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(16, 185, 129, 0.08));
+    }
+
+    .tier-title { font-weight: 600; font-size: 0.92rem; }
+    .tier-meta { font-size: 0.75rem; color: var(--muted); margin-top: 0.15rem; }
+
+    .cta {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #06b6d4, #10b981);
+      color: #042f2e;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.12s, filter 0.12s, opacity 0.12s;
+    }
+
+    .cta:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .modo-demo {
+      display: none;
+      margin: 0;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: #fbbf24;
+    }
+
+    .modo-demo.visible { display: block; }
+
+    .error-banner {
+      display: none;
+      padding: 0.75rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.12);
+      gap: 0.55rem;
+      flex-direction: column;
+    }
+
+    .error-banner.visible { display: flex; }
+
+    .error-banner .err-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #fca5a5;
+    }
+
+    .error-banner .err-msg {
+      font-size: 0.85rem;
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .error-banner .err-actions {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-retry, .btn-ghost {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.4rem 0.7rem;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-retry {
+      background: var(--danger);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    .checkout {
+      padding: 0.85rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(18, 26, 43, 0.65);
+    }
+
+    .qr-wrap {
+      display: none;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .qr-wrap.visible { display: flex; }
+
+    .qr-wrap canvas {
+      border-radius: 8px;
+      background: #fff;
+      max-width: 132px;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      opacity: 0.55;
+    }
+
+    .step .n {
+      width: 1.35rem; height: 1.35rem;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .step.active { opacity: 1; color: var(--cyan); }
+    .step.active .n {
+      background: var(--cyan-dim);
+      border-color: rgba(6, 182, 212, 0.5);
+      color: var(--cyan);
+    }
+    .step.done { opacity: 0.85; color: var(--emerald); }
+    .step.done .n {
+      background: var(--emerald-dim);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--emerald);
+    }
+
+    .wait-hint {
+      display: none;
+      margin-top: 0.65rem;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      color: var(--amber);
+      padding: 0.5rem 0.6rem;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+
+    .wait-hint.visible { display: block; }
+    .wait-hint code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+    }
+
+    .metric {
+      padding: 0.55rem 0.5rem;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .metric-value {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--cyan);
+    }
+
+    .metric-label {
+      font-size: 0.62rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .dev-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: auto;
+      padding-top: 0.35rem;
+    }
+
+    .dev-row button {
+      font-family: inherit;
+      font-size: 0.72rem;
+      padding: 0.4rem 0.65rem;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .dev-row button:hover {
+      color: var(--text);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .dev-row #btn-force-500 {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .scene-wrap {
+      grid-column: 2;
+      grid-row: 1;
+      position: relative;
+      min-height: 0;
+      background: #0b1120;
+      overflow: hidden;
+    }
+
+    #canvas-host {
+      width: 100%;
+      height: 100%;
+      min-height: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1430;
+    }
+
+    #canvas-host canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #1a1430;
+    }
+
+    .hud {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      min-width: 240px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .hud-item {
+      padding: 0.65rem 0.75rem;
+      border-radius: 0;
+      background: rgba(20, 16, 32, 0.92);
+      border: 3px solid #141020;
+      box-shadow:
+        inset 0 0 0 1px #3d4a6b,
+        4px 4px 0 #141020;
+    }
+
+    .hud-item .k {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .hud-item .v {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #67e8f9;
+      margin-top: 0.15rem;
+      text-shadow: 0 0 8px rgba(6, 182, 212, 0.45);
+    }
+
+    .fill-board {
+      position: absolute;
+      left: 50%;
+      bottom: 0.5rem;
+      transform: translateX(-50%);
+      width: min(560px, 94%);
+      padding: 0.95rem 1.2rem 0.85rem;
+      border-radius: 0;
+      background: rgba(20, 16, 32, 0.94);
+      border: 4px solid #141020;
+      box-shadow:
+        inset 0 0 0 2px #2dd4bf,
+        6px 6px 0 #141020;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .fill-board .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .fill-litros {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 2.05rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.03em;
+      text-shadow: 2px 2px 0 #141020;
+    }
+
+    .fill-pct {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #2dd4bf;
+      text-shadow: 2px 2px 0 #141020;
+    }
+
+    .fill-bar {
+      height: 26px;
+      border-radius: 0;
+      background: #0b1020;
+      overflow: hidden;
+      border: 3px solid #141020;
+      box-shadow: inset 0 0 0 1px #334155;
+    }
+
+    .fill-bar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        #06b6d4 0 8px,
+        #22d3ee 8px 16px
+      );
+      box-shadow: inset 0 -4px 0 rgba(20, 16, 32, 0.35);
+      transition: width 0.08s linear;
+    }
+
+    .fill-meta {
+      margin-top: 0.45rem;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+    }
+
+    .countdown {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      z-index: 5;
+      display: none;
+      padding: 0.45rem 0.75rem;
+      border-radius: 10px;
+      background: rgba(13, 20, 34, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--amber);
+    }
+
+    .countdown.visible { display: block; }
+
+    .lote-banner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      padding: 0.85rem 1.4rem;
+      border-radius: 14px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+      font-weight: 700;
+      font-size: 1.1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s, transform 0.35s;
+      z-index: 8;
+      backdrop-filter: blur(6px);
+    }
+
+    .lote-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .scene-label {
+      position: absolute;
+      bottom: 6.75rem;
+      left: 1rem;
+      font-size: 0.68rem;
+      color: var(--muted);
+      z-index: 4;
+      opacity: 0.7;
+      font-family: "JetBrains Mono", monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .orders-panel {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      border-top: 1px solid var(--border);
+      background: rgba(9, 13, 22, 0.95);
+      max-height: 220px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .orders-panel-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 1rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .orders-panel-hdr h2 {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .orders-scroll {
+      overflow: auto;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .orders-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+    }
+
+    .orders-table th {
+      text-align: left;
+      padding: 0.4rem 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      position: sticky;
+      top: 0;
+      background: #0b1120;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .orders-table td {
+      padding: 0.45rem 0.75rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+
+    .orders-table td.servicio {
+      font-family: "DM Sans", sans-serif;
+      color: var(--text);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .pill.PENDIENTE { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .pill.PAGADA { background: rgba(6, 182, 212, 0.15); color: #22d3ee; }
+    .pill.DISPENSANDO { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .pill.COMPLETADA { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .pill.ERROR_500, .pill.ERROR_API { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .pill.EXPIRADA { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+    .pill.PAGO_TARDIO { background: rgba(249, 115, 22, 0.18); color: #fb923c; }
+
+    .empty-orders {
+      padding: 1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(380px, 100vw);
+      height: 100vh;
+      background: #0d1422;
+      border-left: 1px solid var(--border);
+      z-index: 40;
+      transform: translateX(100%);
+      transition: transform 0.28s ease;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-hdr h2 {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    .drawer-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      width: 2rem;
+      height: 2rem;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .drawer-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0.75rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .vbadge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .vbadge.ok {
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.4);
+      background: var(--emerald-dim);
+    }
+
+    .vbadge.fail {
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow: auto;
+      padding: 0.85rem 1.1rem;
+    }
+
+    .drawer-body pre {
+      margin: 0;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .drawer-log {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .log-line {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.65rem;
+      padding: 0.4rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(18, 26, 43, 0.8);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .log-line.err { border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .log-line.ok { border-color: rgba(16, 185, 129, 0.3); color: #6ee7b7; }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(48vh, 1fr) auto;
+        max-height: none;
+      }
+      .panel {
+        grid-row: 1;
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .scene-wrap {
+        grid-column: 1;
+        grid-row: 2;
+        min-height: 48vh;
+      }
+      .orders-panel {
+        grid-column: 1;
+        grid-row: 3;
+        max-height: 180px;
+      }
+      .hud { top: 0.5rem; right: 0.5rem; min-width: 200px; }
+      .hud-item .v { font-size: 1.05rem; }
+      .fill-board { bottom: 0.4rem; width: min(520px, 96%); }
+      .fill-litros { font-size: 1.55rem; }
+      .fill-pct { font-size: 1.4rem; }
+      .fill-bar { height: 22px; }
+      .scene-label { bottom: 5.8rem; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>Prueba CoDi ($0.01)</h2>
-    <button onclick="cobrar()">Generar QR de $0.01</button>
-    <canvas id="qr" style="display:none"></canvas>
-    <div id="estado">Esperando cobro...</div>
+  <div class="app">
+    <aside class="panel">
+      <header class="header">
+        <h1 class="brand">AquaPay Twin · <span>CoDi 0% Comisión</span></h1>
+        <div class="badge-row">
+          <div id="sse-badge" class="badge off" title="Estado SSE">
+            <span class="dot"></span>
+            <span id="sse-text">SSE desconectado</span>
+          </div>
+          <button type="button" class="hdr-btn" id="btn-log" title="Inspector de webhooks">Ver log de webhooks</button>
+          <button type="button" class="hdr-btn" id="btn-mute" title="Sonido">Sonido: On</button>
+        </div>
+      </header>
+
+      <div>
+        <p class="section-label">Selecciona el servicio</p>
+        <div class="tiers" id="tiers">
+          <button type="button" class="tier" data-tipo="10L">
+            <div class="tier-title">Medio Garrafón (10 L)</div>
+            <div class="tier-meta">Precio real ref: $10 · Demo: $0.01</div>
+          </button>
+          <button type="button" class="tier active" data-tipo="20L">
+            <div class="tier-title">Garrafón Completo (20 L)</div>
+            <div class="tier-meta">Precio real ref: $18 · Demo: $0.01</div>
+          </button>
+          <button type="button" class="tier" data-tipo="20L+enjuague">
+            <div class="tier-title">Enjuague + Llenado (20 L)</div>
+            <div class="tier-meta">Precio real ref: $20 · Demo: $0.01</div>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="cta" id="btn-cobrar">Generar QR CoDi ($0.01 MXN)</button>
+      <p id="modo-demo" class="modo-demo">
+        Modo demo: no hay llaves pey en este equipo, así que el QR no cobra en el banco.
+        Genera el QR y pulsa <strong>Simular webhook</strong> para ver el despacho.
+        Para un cobro real, copia <code>.env.example</code> a <code>.env</code> y pon tus propias llaves.
+      </p>
+
+      <div id="error-banner" class="error-banner" role="alert">
+        <span class="err-code" id="err-code"></span>
+        <p class="err-msg" id="err-msg"></p>
+        <div class="err-actions">
+          <button type="button" class="btn-retry" id="btn-retry">Reintentar cobro</button>
+          <button type="button" class="btn-ghost" id="btn-dismiss-err">Cerrar</button>
+        </div>
+      </div>
+
+      <div class="checkout">
+        <div class="qr-wrap" id="qr-wrap">
+          <canvas id="qr" width="132" height="132"></canvas>
+        </div>
+        <div class="steps">
+          <div class="step" data-step="espera"><span class="n">1</span> Esperando pago CoDi...</div>
+          <div class="step" data-step="pago"><span class="n">2</span> Pago confirmado por webhook</div>
+          <div class="step" data-step="despacho"><span class="n">3</span> Despachando agua...</div>
+          <div class="step" data-step="listo"><span class="n">4</span> Listo para retirar</div>
+        </div>
+        <div class="wait-hint" id="wait-hint">
+          Si el pago no llega: el webhook no alcanza localhost.
+          Usa el botón de simular abajo, o expón <code>/webhooks/pey</code> con ngrok/cloudflared.
+        </div>
+      </div>
+
+      <div>
+        <p class="section-label">Impacto del negocio</p>
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-value" id="m-litros">0</div>
+            <div class="metric-label">Litros</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value" id="m-ordenes">0</div>
+            <div class="metric-label">Órdenes</div>
+          </div>
+          <div class="metric">
+            <div class="metric-value" id="m-comisiones">$0</div>
+            <div class="metric-label">Comisiones</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dev-row">
+        <button type="button" id="btn-simular">Simular webhook (solo respaldo)</button>
+        <button type="button" id="btn-force-500">Simular Error 500</button>
+      </div>
+    </aside>
+
+    <main class="scene-wrap">
+      <div id="canvas-host" aria-label="Gemelo pixel art de la purificadora"></div>
+      <div class="countdown" id="countdown">Expira en 10:00</div>
+      <div class="hud">
+        <div class="hud-item"><div class="k">TDS</div><div class="v" id="hud-tds">—</div></div>
+        <div class="hud-item"><div class="k">pH</div><div class="v" id="hud-ph">—</div></div>
+        <div class="hud-item"><div class="k">Flujo</div><div class="v" id="hud-flujo">—</div></div>
+        <div class="hud-item"><div class="k">Llenado</div><div class="v" id="hud-progreso">0%</div></div>
+      </div>
+      <div class="fill-board" id="fill-board">
+        <div class="row">
+          <span class="fill-litros" id="fill-litros">0.0 / 20 L</span>
+          <span class="fill-pct" id="fill-pct">0%</span>
+        </div>
+        <div class="fill-bar"><i id="fill-bar"></i></div>
+        <div class="fill-meta">
+          <span id="fill-flujo">0.0 L/min</span>
+          <span>Agua purificada</span>
+        </div>
+      </div>
+      <div class="lote-banner" id="lote-banner">Garrafón lleno</div>
+      <div class="scene-label">Gemelo pixel 16-bit · PURIFICADORA · CoDi 0%</div>
+    </main>
+
+    <section class="orders-panel" aria-label="Órdenes y Transacciones">
+      <div class="orders-panel-hdr">
+        <h2>Órdenes y Transacciones</h2>
+        <span id="orders-count" style="font-size:0.7rem;color:var(--muted);font-family:'JetBrains Mono',monospace">0</span>
+      </div>
+      <div class="orders-scroll">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Servicio</th>
+              <th>Monto</th>
+              <th>Estatus</th>
+              <th>Transaction ID</th>
+              <th>Hora</th>
+            </tr>
+          </thead>
+          <tbody id="orders-body">
+            <tr><td colspan="6" class="empty-orders">Sin órdenes aún</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
+
+  <aside class="drawer" id="webhook-drawer" aria-hidden="true">
+    <div class="drawer-hdr">
+      <h2>Modo Dev / Webhook Log</h2>
+      <button type="button" class="drawer-close" id="btn-drawer-close" aria-label="Cerrar">×</button>
+    </div>
+    <div class="drawer-badges">
+      <span class="vbadge" id="badge-sw">Standard Webhooks —</span>
+      <span class="vbadge" id="badge-idem">Idempotencia —</span>
+    </div>
+    <div class="drawer-body">
+      <p class="section-label" style="margin-top:0">Último payload verificado</p>
+      <pre id="webhook-json">Ningún webhook verificado aún.</pre>
+      <p class="section-label" style="margin-top:1rem">Eventos recientes</p>
+      <div class="drawer-log" id="webhook-log"></div>
+    </div>
+  </aside>
+
   <script>
-    const eventos = new EventSource("/api/eventos");
-    eventos.onmessage = (e) => {
-      const pago = JSON.parse(e.data);
-      document.getElementById("estado").innerHTML =
-        `<div class="ok"><strong>¡Pago confirmado!</strong><br>$${pago.amount} MXN<br>Ref: ${pago.numRef || pago.transactionId}</div>`;
+    const SERVICIOS = {
+      "10L": { tipoServicio: "10L", litros: 10, incluirEnjuague: false },
+      "20L": { tipoServicio: "20L", litros: 20, incluirEnjuague: false },
+      "20L+enjuague": { tipoServicio: "20L+enjuague", litros: 20, incluirEnjuague: true },
     };
 
-    async function cobrar() {
-      document.getElementById("estado").textContent = "Generando QR...";
-      const res = await fetch("/api/cobrar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: 0.01, concept: "Prueba Hackaton", numRef: "001" })
-      });
-      const data = await res.json();
-      const canvas = document.getElementById("qr");
-      canvas.style.display = "block";
-      await QRCode.toCanvas(canvas, data.qrString, { width: 240 });
-      document.getElementById("estado").textContent = "Escanea con tu app bancaria...";
+    let servicioActual = { ...SERVICIOS["20L"] };
+    let numRefActual = null;
+    let ocupado = false;
+    let fase = "idle";
+    let pollTimer = null;
+    let hintTimer = null;
+    let countdownTimer = null;
+    let expiresAtActual = null;
+    let procesandoPago = false;
+    let muted = localStorage.getItem("aquapay_mute") === "1";
+    let audioCtx = null;
+
+    const el = {
+      badge: document.getElementById("sse-badge"),
+      badgeText: document.getElementById("sse-text"),
+      qr: document.getElementById("qr"),
+      qrWrap: document.getElementById("qr-wrap"),
+      waitHint: document.getElementById("wait-hint"),
+      btnCobrar: document.getElementById("btn-cobrar"),
+      btnSimular: document.getElementById("btn-simular"),
+      btnForce500: document.getElementById("btn-force-500"),
+      btnRetry: document.getElementById("btn-retry"),
+      btnDismissErr: document.getElementById("btn-dismiss-err"),
+      btnLog: document.getElementById("btn-log"),
+      btnMute: document.getElementById("btn-mute"),
+      btnDrawerClose: document.getElementById("btn-drawer-close"),
+      drawer: document.getElementById("webhook-drawer"),
+      webhookJson: document.getElementById("webhook-json"),
+      webhookLog: document.getElementById("webhook-log"),
+      badgeSw: document.getElementById("badge-sw"),
+      badgeIdem: document.getElementById("badge-idem"),
+      errorBanner: document.getElementById("error-banner"),
+      errCode: document.getElementById("err-code"),
+      errMsg: document.getElementById("err-msg"),
+      mLitros: document.getElementById("m-litros"),
+      mOrdenes: document.getElementById("m-ordenes"),
+      mComisiones: document.getElementById("m-comisiones"),
+      hudTds: document.getElementById("hud-tds"),
+      hudPh: document.getElementById("hud-ph"),
+      hudFlujo: document.getElementById("hud-flujo"),
+      hudProgreso: document.getElementById("hud-progreso"),
+      fillLitros: document.getElementById("fill-litros"),
+      fillPct: document.getElementById("fill-pct"),
+      fillBar: document.getElementById("fill-bar"),
+      fillFlujo: document.getElementById("fill-flujo"),
+      countdown: document.getElementById("countdown"),
+      loteBanner: document.getElementById("lote-banner"),
+      modoDemo: document.getElementById("modo-demo"),
+      ordersBody: document.getElementById("orders-body"),
+      ordersCount: document.getElementById("orders-count"),
+      steps: [...document.querySelectorAll(".step")],
+    };
+
+    el.btnMute.textContent = muted ? "Sonido: Off" : "Sonido: On";
+    el.btnMute.classList.toggle("active", !muted);
+
+    function delay(ms) {
+      return new Promise((r) => setTimeout(r, ms));
     }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx?.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playChime(kind = "pay") {
+      if (muted) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = kind === "done" ? [523.25, 659.25, 783.99] : [440, 554.37, 659.25];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02 + i * 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35 + i * 0.08);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.07);
+        osc.stop(now + 0.45 + i * 0.08);
+      });
+    }
+
+    function showError({ code, message, detail, numRef }) {
+      const parts = [message];
+      if (detail) parts.push(detail);
+      if (numRef) parts.push(`Ref #${numRef}`);
+      el.errCode.textContent = code ? `HTTP / ${code}` : "Error";
+      el.errMsg.textContent = parts.filter(Boolean).join(" · ");
+      el.errorBanner.classList.add("visible");
+      twin.setError(true);
+    }
+
+    function hideError() {
+      el.errorBanner.classList.remove("visible");
+    }
+
+    function stopPolling() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (hintTimer) { clearTimeout(hintTimer); hintTimer = null; }
+      el.waitHint.classList.remove("visible");
+    }
+
+    function stopCountdown() {
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      el.countdown.classList.remove("visible");
+      expiresAtActual = null;
+    }
+
+    function startCountdown(expiresAt) {
+      stopCountdown();
+      expiresAtActual = expiresAt;
+      const tick = () => {
+        const left = Math.max(0, Date.parse(expiresAtActual) - Date.now());
+        const sec = Math.ceil(left / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+        const ss = String(sec % 60).padStart(2, "0");
+        el.countdown.textContent = `Expira en ${mm}:${ss}`;
+        el.countdown.classList.add("visible");
+        if (left <= 0) stopCountdown();
+      };
+      tick();
+      countdownTimer = setInterval(tick, 250);
+    }
+
+    function startPolling(numRef) {
+      stopPolling();
+      hintTimer = setTimeout(() => {
+        if (fase === "espera") el.waitHint.classList.add("visible");
+      }, 12000);
+
+      pollTimer = setInterval(async () => {
+        if (fase !== "espera" || !numRef) return;
+        try {
+          const r = await fetch(`/api/orden/${encodeURIComponent(numRef)}`);
+          if (!r.ok) return;
+          const data = await r.json();
+          if (data.orden?.status === "PAGADA") {
+            await onPagoConfirmado({
+              type: "pago_confirmado",
+              numRef: data.orden.numRef,
+              litros: data.orden.litros,
+              incluirEnjuague: data.orden.incluirEnjuague,
+              tipoServicio: data.orden.tipoServicio,
+              metricas: data.metricas,
+              orden: data.orden,
+              via: "poll",
+            });
+          } else if (data.orden?.status === "EXPIRADA" || data.orden?.status === "PAGO_TARDIO") {
+            stopPolling();
+            stopCountdown();
+            showError({
+              code: data.orden.status,
+              message: data.orden.status === "PAGO_TARDIO"
+                ? "Pago tardío: el QR ya había expirado"
+                : "El QR CoDi expiró sin pago",
+              numRef: data.orden.numRef,
+            });
+            ocupado = false;
+            fase = "idle";
+            el.btnCobrar.disabled = false;
+            twin.setPhase("ERROR");
+            refreshOrdenes();
+          }
+        } catch (_) { /* ignore */ }
+      }, 2000);
+    }
+
+    function setSse(connected) {
+      el.badge.classList.toggle("live", connected);
+      el.badge.classList.toggle("off", !connected);
+      el.badgeText.textContent = connected ? "SSE en vivo" : "SSE desconectado";
+    }
+
+    function setSteps(activeKey) {
+      const order = ["espera", "pago", "despacho", "listo"];
+      const idx = order.indexOf(activeKey);
+      el.steps.forEach((s) => {
+        const key = s.dataset.step;
+        const i = order.indexOf(key);
+        s.classList.remove("active", "done");
+        if (idx < 0) return;
+        if (i < idx) s.classList.add("done");
+        else if (i === idx) s.classList.add("active");
+      });
+    }
+
+    function updateMetrics(m) {
+      if (!m) return;
+      el.mLitros.textContent = String(m.litrosDespachados ?? 0);
+      el.mOrdenes.textContent = String(m.ordenesPagadas ?? 0);
+      el.mComisiones.textContent = "$0.00 (0%)";
+    }
+
+    function pillLabel(status) {
+      if (status === "ERROR_500") return "ERROR 500";
+      if (status === "ERROR_API") return "ERROR API";
+      return status;
+    }
+
+    function formatHora(iso) {
+      if (!iso) return "—";
+      try {
+        return new Date(iso).toLocaleTimeString("es-MX", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+      } catch {
+        return "—";
+      }
+    }
+
+    function renderOrdenes(lista) {
+      el.ordersCount.textContent = String(lista?.length ?? 0);
+      if (!lista?.length) {
+        el.ordersBody.innerHTML = `<tr><td colspan="6" class="empty-orders">Sin órdenes aún</td></tr>`;
+        return;
+      }
+      el.ordersBody.innerHTML = lista.map((o) => `
+        <tr>
+          <td>#${o.numRef}</td>
+          <td class="servicio">${o.concept || o.tipoServicio}</td>
+          <td>$${Number(o.amount ?? 0.01).toFixed(2)}</td>
+          <td><span class="pill ${o.status}">${pillLabel(o.status)}</span></td>
+          <td>${o.transactionId || "—"}</td>
+          <td>${formatHora(o.paidAt || o.createdAt)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function appendLog(text, kind = "") {
+      const line = document.createElement("div");
+      line.className = `log-line ${kind}`.trim();
+      line.textContent = `${new Date().toLocaleTimeString("es-MX")} · ${text}`;
+      el.webhookLog.prepend(line);
+      while (el.webhookLog.children.length > 40) {
+        el.webhookLog.lastChild.remove();
+      }
+    }
+
+    function setVerifyBadges({ ok, idem }) {
+      if (ok) {
+        el.badgeSw.textContent = "Standard Webhooks ✓";
+        el.badgeSw.className = "vbadge ok";
+      } else if (ok === false) {
+        el.badgeSw.textContent = "Standard Webhooks ✗";
+        el.badgeSw.className = "vbadge fail";
+      }
+      if (idem) {
+        el.badgeIdem.textContent = "Idempotencia ✓";
+        el.badgeIdem.className = "vbadge ok";
+      } else if (idem === false) {
+        el.badgeIdem.textContent = "Idempotencia —";
+        el.badgeIdem.className = "vbadge";
+      }
+    }
+
+    async function refreshOrdenes() {
+      try {
+        const r = await fetch("/api/ordenes");
+        const data = await r.json();
+        renderOrdenes(data.ordenes || []);
+        updateMetrics(data.metricas);
+        if (data.ultimoWebhook) {
+          el.webhookJson.textContent = JSON.stringify(data.ultimoWebhook, null, 2);
+          setVerifyBadges({
+            ok: data.ultimoWebhook.standardWebhooks,
+            idem: data.ultimoWebhook.idempotencia,
+          });
+        }
+      } catch (_) { /* ignore */ }
+    }
+
+    async function setOrdenEstado(numRef, status) {
+      try {
+        await fetch(`/api/ordenes/${encodeURIComponent(numRef)}/estado`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status }),
+        });
+      } catch (_) { /* ignore */ }
+      refreshOrdenes();
+    }
+
+    document.querySelectorAll(".tier").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (ocupado) return;
+        document.querySelectorAll(".tier").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        servicioActual = { ...SERVICIOS[btn.dataset.tipo] };
+        hideError();
+        twin.setPhase("SELECCIONADO");
+      });
+    });
+
+    async function cargarEstado() {
+      try {
+        const r = await fetch("/api/estado");
+        const data = await r.json();
+        updateMetrics(data.metricas);
+        el.modoDemo.classList.toggle("visible", data.modo === "demo");
+      } catch (_) { /* ignore */ }
+      refreshOrdenes();
+    }
+
+    async function onPagoConfirmado(pago) {
+      if (procesandoPago) return;
+      if (fase !== "espera" && fase !== "idle") return;
+
+      const ref = String(pago.numRef ?? "");
+      if (numRefActual && ref && ref !== String(numRefActual)) return;
+
+      procesandoPago = true;
+      stopPolling();
+      stopCountdown();
+      hideError();
+      updateMetrics(pago.metricas);
+      playChime("pay");
+      appendLog(`Pago confirmado #${ref}`, "ok");
+      setVerifyBadges({ ok: true, idem: true });
+      if (pago.orden || pago) {
+        el.webhookJson.textContent = JSON.stringify(pago, null, 2);
+      }
+
+      fase = "pago";
+      setSteps("pago");
+      twin.setPaid();
+      refreshOrdenes();
+
+      const litros = pago.litros ?? servicioActual.litros;
+      const incluirEnjuague = pago.incluirEnjuague ?? servicioActual.incluirEnjuague;
+
+      await delay(450);
+      fase = "despacho";
+      setSteps("despacho");
+      if (ref) await setOrdenEstado(ref, "DISPENSANDO");
+      await twin.dispense(litros, incluirEnjuague);
+
+      if (ref) await setOrdenEstado(ref, "COMPLETADA");
+      fase = "listo";
+      setSteps("listo");
+      twin.setPhase("COMPLETADA");
+      playChime("done");
+      el.loteBanner.classList.add("show");
+      ocupado = false;
+      el.btnCobrar.disabled = false;
+      numRefActual = null;
+      procesandoPago = false;
+      refreshOrdenes();
+
+      await delay(2800);
+      twin.setPhase("INICIAL");
+      el.loteBanner.classList.remove("show");
+    }
+
+    async function cobrar({ forceError500 = false } = {}) {
+      if (ocupado && !forceError500) return;
+      ocupado = true;
+      procesandoPago = false;
+      hideError();
+      el.loteBanner.classList.remove("show");
+      el.qrWrap.classList.remove("visible");
+      stopCountdown();
+
+      twin.setPhase("SELECCIONADO");
+      await delay(650);
+
+      fase = "espera";
+      el.btnCobrar.disabled = true;
+      setSteps("espera");
+      twin.resetFill();
+      twin.setStandby();
+
+      try {
+        const res = await fetch("/api/cobrar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...servicioActual, forceError500 }),
+        });
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          showError({
+            code: data.code || String(res.status),
+            message: data.message || data.error || "Error al generar QR",
+            detail: data.detail,
+            numRef: data.numRef,
+          });
+          appendLog(`Error cobrar ${data.code || res.status}: ${data.message || ""}`, "err");
+          ocupado = false;
+          fase = "idle";
+          el.btnCobrar.disabled = false;
+          stopPolling();
+          setSteps(null);
+          twin.setPhase("ERROR");
+          refreshOrdenes();
+          return;
+        }
+
+        numRefActual = data.numRef;
+        const qrString = data.qrString || data.qr || data.payload;
+        if (!qrString) throw new Error("La API no devolvió qrString");
+
+        await QRCode.toCanvas(el.qr, qrString, {
+          width: 132,
+          margin: 1,
+          color: { dark: "#0f172a", light: "#ffffff" },
+        });
+        el.qr.style.width = "100%";
+        el.qr.style.height = "auto";
+        el.qrWrap.classList.add("visible");
+
+        const expiresAt = data.orden?.expiresAt || new Date(Date.now() + 600000).toISOString();
+        twin.setPhase("PENDIENTE");
+        startCountdown(expiresAt);
+        startPolling(numRefActual);
+        refreshOrdenes();
+        appendLog(
+          data.demo
+            ? `QR demo #${numRefActual} (sin cobro real)`
+            : `QR generado #${numRefActual}`,
+          "ok"
+        );
+      } catch (err) {
+        console.error(err);
+        showError({
+          code: "ERROR_500",
+          message: "No se pudo generar el QR",
+          detail: err.message,
+        });
+        ocupado = false;
+        fase = "idle";
+        el.btnCobrar.disabled = false;
+        el.qrWrap.classList.remove("visible");
+        stopPolling();
+        setSteps(null);
+        twin.setPhase("ERROR");
+        refreshOrdenes();
+      }
+    }
+
+    async function simularWebhook() {
+      try {
+        const res = await fetch("/api/demo-simular", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ numRef: numRefActual }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError({
+            code: String(res.status),
+            message: data.error || "No hay orden pendiente",
+          });
+        } else {
+          appendLog("Webhook simulado (respaldo)", "ok");
+          setVerifyBadges({ ok: true, idem: true });
+        }
+      } catch (err) {
+        showError({ code: "ERROR", message: "Error al simular", detail: err.message });
+      }
+    }
+
+    function handleSSE(evento) {
+      const type = evento.type;
+      refreshOrdenes();
+
+      if (type === "webhook_error") {
+        appendLog(`Webhook rechazado: ${evento.message} (${evento.detail || ""})`, "err");
+        setVerifyBadges({ ok: false, idem: false });
+        showError({
+          code: String(evento.code || 400),
+          message: evento.message || "Firma inválida",
+          detail: evento.detail,
+        });
+        return;
+      }
+
+      if (type === "orden_error") {
+        appendLog(`Orden error #${evento.numRef}: ${evento.message}`, "err");
+        if (!ocupado || String(evento.numRef) === String(numRefActual)) {
+          showError({
+            code: evento.code,
+            message: evento.message,
+            detail: evento.detail,
+            numRef: evento.numRef,
+          });
+        }
+        return;
+      }
+
+      if (type === "orden_expirada") {
+        appendLog(`QR expirado #${evento.numRef}`, "err");
+        if (String(evento.numRef) === String(numRefActual) && fase === "espera") {
+          stopPolling();
+          stopCountdown();
+          showError({
+            code: "EXPIRADA",
+            message: evento.message || "El QR CoDi expiró sin pago",
+            numRef: evento.numRef,
+          });
+          ocupado = false;
+          fase = "idle";
+          el.btnCobrar.disabled = false;
+          twin.setPhase("ERROR");
+          setSteps(null);
+        }
+        return;
+      }
+
+      if (type === "pago_tardio") {
+        appendLog(`Pago tardío #${evento.numRef}`, "err");
+        if (!numRefActual || String(evento.numRef) === String(numRefActual)) {
+          stopPolling();
+          stopCountdown();
+          showError({
+            code: "PAGO_TARDIO",
+            message: "Pago recibido después de la expiración — no se despacha",
+            numRef: evento.numRef,
+          });
+          ocupado = false;
+          fase = "idle";
+          el.btnCobrar.disabled = false;
+          twin.setPhase("ERROR");
+          setSteps(null);
+          procesandoPago = false;
+        }
+        updateMetrics(evento.metricas);
+        return;
+      }
+
+      if (type === "orden_actualizada") {
+        updateMetrics(evento.metricas);
+        return;
+      }
+
+      if (type === "pago_confirmado" || (!type && evento.transactionId)) {
+        onPagoConfirmado(evento);
+      }
+    }
+
+    el.btnCobrar.addEventListener("click", () => cobrar());
+    el.btnSimular.addEventListener("click", simularWebhook);
+    el.btnForce500.addEventListener("click", () => cobrar({ forceError500: true }));
+    el.btnRetry.addEventListener("click", () => {
+      hideError();
+      twin.setPhase("INICIAL");
+      cobrar();
+    });
+    el.btnDismissErr.addEventListener("click", hideError);
+
+    el.btnLog.addEventListener("click", () => {
+      const open = el.drawer.classList.toggle("open");
+      el.drawer.setAttribute("aria-hidden", open ? "false" : "true");
+      el.btnLog.classList.toggle("active", open);
+    });
+    el.btnDrawerClose.addEventListener("click", () => {
+      el.drawer.classList.remove("open");
+      el.drawer.setAttribute("aria-hidden", "true");
+      el.btnLog.classList.remove("active");
+    });
+
+    el.btnMute.addEventListener("click", () => {
+      muted = !muted;
+      localStorage.setItem("aquapay_mute", muted ? "1" : "0");
+      el.btnMute.textContent = muted ? "Sonido: Off" : "Sonido: On";
+      el.btnMute.classList.toggle("active", !muted);
+      if (!muted) ensureAudio();
+    });
+
+    const eventos = new EventSource("/api/eventos");
+    eventos.onopen = () => setSse(true);
+    eventos.onerror = () => {
+      if (eventos.readyState === EventSource.CLOSED) setSse(false);
+      else setSse(false);
+    };
+    eventos.onmessage = (e) => {
+      let data;
+      try { data = JSON.parse(e.data); } catch { return; }
+      setSse(true);
+      handleSSE(data);
+    };
+
+
+    // ——— Gemelo digital 2D (pixel art canvas) ———
+    function createDigitalTwin(host, { onTelemetry }) {
+      const W = 320;
+      const H = 180;
+      const OUT = "#141020";
+      const PAL = {
+        skyTop: "#2a1f4d",
+        skyMid: "#4a3a6e",
+        skyBot: "#7a5a78",
+        skyGlow: "#c48a6a",
+        cloud: "#e8d8f0",
+        cloudShade: "#c4b0d4",
+        mountain: "#2a2440",
+        mountainFar: "#352e52",
+        city: "#1c1630",
+        window: "#f0c060",
+        sidewalk: "#6a6878",
+        sidewalkLt: "#8a8898",
+        sidewalkDk: "#4a4858",
+        curb: "#3a3848",
+        plant: "#2d6a3e",
+        plantPot: "#8b4518",
+        kiosk: "#3a4558",
+        kioskDk: "#2a3344",
+        kioskLt: "#5a6a80",
+        signBg: "#1a2030",
+        signText: "#f0f4ff",
+        tank: "#4a90a8",
+        water: "#2a9fd6",
+        waterLt: "#67e8f9",
+        waterDk: "#0e7490",
+        filter1: "#7a8494",
+        filter2: "#5a6474",
+        filter3: "#0e7490",
+        uvOff: "#2a2440",
+        uvOn: "#a78bfa",
+        uvHot: "#67e8f9",
+        bay: "#0a0e18",
+        skin: "#f0c8a0",
+        skinShade: "#d4a078",
+        hair: "#6b2d4a",
+        hairLt: "#a84d72",
+        blouse: "#f4a4bc",
+        blouseDk: "#d47896",
+        skirt: "#5b4a8a",
+        skirtDk: "#3e3268",
+        shoe: "#1a1520",
+        jug: "#4a90a8",
+        jugDk: "#2a6080",
+        jugLt: "#8ad4e8",
+        ledOff: "#475569",
+        ledAmber: "#f59e0b",
+        ledGreen: "#10b981",
+        ledRed: "#ef4444",
+        phone: "#0f172a",
+        phoneGlow: "#22d3ee",
+        alert: "#ef4444",
+        popup: "#10b981",
+        white: "#f8fafc",
+      };
+
+      host.innerHTML = "";
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      canvas.setAttribute("aria-hidden", "true");
+      host.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+
+      // Tiny 3x5 pixel font (A-Z 0-9 .!$/+✓ and space)
+      const FONT = {
+        " ": [],
+        A: [[1,0],[0,1],[2,1],[0,2],[1,2],[2,2],[0,3],[2,3],[0,4],[2,4]],
+        B: [[0,0],[1,0],[0,1],[2,1],[0,2],[1,2],[0,3],[2,3],[0,4],[1,4]],
+        C: [[1,0],[2,0],[0,1],[0,2],[0,3],[1,4],[2,4]],
+        D: [[0,0],[1,0],[0,1],[2,1],[0,2],[2,2],[0,3],[2,3],[0,4],[1,4]],
+        E: [[0,0],[1,0],[2,0],[0,1],[0,2],[1,2],[0,3],[0,4],[1,4],[2,4]],
+        F: [[0,0],[1,0],[2,0],[0,1],[0,2],[1,2],[0,3],[0,4]],
+        G: [[1,0],[2,0],[0,1],[0,2],[1,2],[2,2],[0,3],[2,3],[1,4],[2,4]],
+        H: [[0,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2],[0,3],[2,3],[0,4],[2,4]],
+        I: [[0,0],[1,0],[2,0],[1,1],[1,2],[1,3],[0,4],[1,4],[2,4]],
+        J: [[2,0],[2,1],[2,2],[0,3],[2,3],[1,4]],
+        K: [[0,0],[2,0],[0,1],[1,1],[0,2],[0,3],[1,3],[0,4],[2,4]],
+        L: [[0,0],[0,1],[0,2],[0,3],[0,4],[1,4],[2,4]],
+        M: [[0,0],[2,0],[0,1],[1,1],[2,1],[0,2],[2,2],[0,3],[2,3],[0,4],[2,4]],
+        N: [[0,0],[2,0],[0,1],[1,1],[2,1],[0,2],[2,2],[0,3],[2,3],[0,4],[2,4]],
+        O: [[1,0],[0,1],[2,1],[0,2],[2,2],[0,3],[2,3],[1,4]],
+        P: [[0,0],[1,0],[0,1],[2,1],[0,2],[1,2],[0,3],[0,4]],
+        Q: [[1,0],[0,1],[2,1],[0,2],[2,2],[0,3],[1,3],[2,3],[2,4]],
+        R: [[0,0],[1,0],[0,1],[2,1],[0,2],[1,2],[0,3],[2,3],[0,4],[2,4]],
+        S: [[1,0],[2,0],[0,1],[1,2],[2,3],[0,4],[1,4]],
+        T: [[0,0],[1,0],[2,0],[1,1],[1,2],[1,3],[1,4]],
+        U: [[0,0],[2,0],[0,1],[2,1],[0,2],[2,2],[0,3],[2,3],[1,4]],
+        V: [[0,0],[2,0],[0,1],[2,1],[0,2],[2,2],[1,3],[1,4]],
+        W: [[0,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2],[0,3],[2,3],[1,4]],
+        X: [[0,0],[2,0],[1,1],[1,2],[1,3],[0,4],[2,4]],
+        Y: [[0,0],[2,0],[0,1],[2,1],[1,2],[1,3],[1,4]],
+        Z: [[0,0],[1,0],[2,0],[2,1],[1,2],[0,3],[0,4],[1,4],[2,4]],
+        "0": [[1,0],[0,1],[2,1],[0,2],[2,2],[0,3],[2,3],[1,4]],
+        "1": [[1,0],[0,1],[1,1],[1,2],[1,3],[0,4],[1,4],[2,4]],
+        "2": [[0,0],[1,0],[2,1],[1,2],[0,3],[0,4],[1,4],[2,4]],
+        "3": [[0,0],[1,0],[2,1],[1,2],[2,3],[0,4],[1,4]],
+        "4": [[0,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2],[2,3],[2,4]],
+        "5": [[0,0],[1,0],[2,0],[0,1],[0,2],[1,2],[2,3],[0,4],[1,4]],
+        "6": [[1,0],[0,1],[0,2],[1,2],[0,3],[2,3],[1,4]],
+        "7": [[0,0],[1,0],[2,0],[2,1],[1,2],[1,3],[1,4]],
+        "8": [[1,0],[0,1],[2,1],[1,2],[0,3],[2,3],[1,4]],
+        "9": [[1,0],[0,1],[2,1],[1,2],[2,2],[2,3],[1,4]],
+        ".": [[1,4]],
+        "!": [[1,0],[1,1],[1,2],[1,4]],
+        "$": [[1,0],[0,1],[1,1],[2,1],[1,2],[0,3],[1,3],[2,3],[1,4]],
+        "+": [[1,1],[0,2],[1,2],[2,2],[1,3]],
+        "-": [[0,2],[1,2],[2,2]],
+        "/": [[2,0],[2,1],[1,2],[0,3],[0,4]],
+        "%": [[0,0],[2,0],[2,1],[1,2],[0,3],[0,4],[2,4]],
+        "✓": [[0,2],[1,3],[2,1],[2,2]],
+      };
+
+      function px(x, y, c) {
+        ctx.fillStyle = c;
+        ctx.fillRect(x | 0, y | 0, 1, 1);
+      }
+      function rect(x, y, w, h, c) {
+        ctx.fillStyle = c;
+        ctx.fillRect(x | 0, y | 0, w | 0, h | 0);
+      }
+      function outlineRect(x, y, w, h, fill, outline = OUT) {
+        rect(x, y, w, h, fill);
+        ctx.fillStyle = outline;
+        ctx.fillRect(x, y, w, 1);
+        ctx.fillRect(x, y + h - 1, w, 1);
+        ctx.fillRect(x, y, 1, h);
+        ctx.fillRect(x + w - 1, y, 1, h);
+      }
+      function drawText(str, x, y, color, scale = 1) {
+        let cx = x;
+        const s = String(str).toUpperCase();
+        for (const ch of s) {
+          const glyph = FONT[ch] || FONT[" "] || [];
+          for (const [gx, gy] of glyph) {
+            rect(cx + gx * scale, y + gy * scale, scale, scale, color);
+          }
+          cx += (3 + 1) * scale;
+        }
+      }
+      function textWidth(str, scale = 1) {
+        return String(str).length * 4 * scale;
+      }
+
+      let phase = "INICIAL";
+      let fillRaf = null;
+      let loopRaf = null;
+      let targetLitros = 20;
+      let jugFill = 0;
+      let ledColor = PAL.ledOff;
+      let ledError = false;
+      let showPhone = false;
+      let showAlert = false;
+      let uvOn = false;
+      let streamOn = false;
+      let rinseOn = false;
+      let jugMode = "held"; // held | bay | carried
+      let walking = false;
+      let walkFrame = 0;
+      let charX = 28;
+      let charY = 118;
+      let charTx = 28;
+      let charTy = 118;
+      let walkStart = 0;
+      let walkFromX = 28;
+      let walkFromY = 118;
+      let walkDur = 700;
+      let breath = 0;
+      let t0 = performance.now();
+      let pops = []; // {text,x,y,born,life,color}
+      let bubbles = [];
+      let clouds = [
+        { x: 20, y: 18, s: 1, sp: 0.012 },
+        { x: 90, y: 10, s: 1.4, sp: 0.008 },
+        { x: 180, y: 22, s: 1.1, sp: 0.01 },
+        { x: 260, y: 14, s: 0.9, sp: 0.007 },
+      ];
+      let splash = [];
+      let phaseTimers = [];
+
+      const POS = {
+        INICIAL: { x: 28, y: 118 },
+        SELECCIONADO: { x: 148, y: 118 },
+        PENDIENTE: { x: 148, y: 118 },
+        DISPENSANDO: { x: 148, y: 118 },
+        COMPLETADA_EXIT: { x: 340, y: 118 },
+        ERROR: { x: 90, y: 118 },
+      };
+
+      const KIOSK = { x: 178, y: 42, w: 128, h: 118 };
+      const BAY = { x: 210, y: 118, w: 48, h: 36 };
+
+      function clearTimers() {
+        for (const id of phaseTimers) clearTimeout(id);
+        phaseTimers = [];
+      }
+      function later(fn, ms) {
+        const id = setTimeout(fn, ms);
+        phaseTimers.push(id);
+        return id;
+      }
+
+      function spawnPopup(text, x, y, color = PAL.popup) {
+        pops.push({ text, x, y, born: performance.now(), life: 1600, color });
+      }
+
+      function moveChar(key, isWalking = false) {
+        const p = POS[key] || POS.INICIAL;
+        walkFromX = charX;
+        walkFromY = charY;
+        charTx = p.x;
+        charTy = p.y;
+        walking = !!isWalking && (Math.abs(charTx - charX) > 2 || Math.abs(charTy - charY) > 2);
+        walkStart = performance.now();
+        walkDur = walking ? 700 : 0;
+        if (!walking) {
+          charX = charTx;
+          charY = charTy;
+        }
+      }
+
+      function updateFillUI(litrosDone, total, flujo) {
+        const pct = total > 0 ? (litrosDone / total) * 100 : 0;
+        el.fillLitros.textContent = `${litrosDone.toFixed(1)} / ${total} L`;
+        el.fillPct.textContent = `${Math.round(pct)}%`;
+        el.fillBar.style.width = `${pct}%`;
+        el.fillFlujo.textContent = `${flujo.toFixed(1)} L/min`;
+        onTelemetry?.({
+          tds: Math.round(18 + (1 - pct / 100) * 8),
+          ph: 7.1 + (pct / 100) * 0.3,
+          flujo,
+          progreso: pct,
+        });
+      }
+
+      function setLed(color, error = false) {
+        ledColor = color;
+        ledError = !!error;
+      }
+
+      function drawSky(now) {
+        // Gradient bands
+        for (let y = 0; y < 110; y++) {
+          const t = y / 110;
+          let c;
+          if (t < 0.35) c = PAL.skyTop;
+          else if (t < 0.65) c = PAL.skyMid;
+          else if (t < 0.85) c = PAL.skyBot;
+          else c = PAL.skyGlow;
+          rect(0, y, W, 1, c);
+        }
+        // Ambient speckles
+        for (let i = 0; i < 12; i++) {
+          const sx = (i * 47 + Math.floor(now / 8000)) % W;
+          const sy = 8 + (i * 13) % 40;
+          px(sx, sy, i % 3 === 0 ? "#f5e6c8" : "#9aa0c8");
+        }
+        // Clouds
+        for (const cl of clouds) {
+          cl.x += cl.sp;
+          if (cl.x > W + 20) cl.x = -30;
+          const bx = Math.floor(cl.x);
+          const by = Math.floor(cl.y);
+          const s = Math.max(1, Math.round(cl.s));
+          rect(bx, by + 2, 10 * s, 3, PAL.cloudShade);
+          rect(bx + 2, by, 8 * s, 3, PAL.cloud);
+          rect(bx + 4, by - 2, 4 * s, 3, PAL.cloud);
+          px(bx + 1, by + 1, PAL.cloud);
+        }
+        // Distant mountains
+        const mtn = [
+          [0, 95], [20, 78], [40, 88], [70, 70], [100, 82],
+          [130, 68], [160, 80], [200, 72], [240, 85], [280, 75], [320, 90], [320, 110], [0, 110],
+        ];
+        ctx.fillStyle = PAL.mountainFar;
+        ctx.beginPath();
+        ctx.moveTo(mtn[0][0], mtn[0][1]);
+        for (const [mx, my] of mtn) ctx.lineTo(mx, my);
+        ctx.fill();
+        // City silhouette
+        const buildings = [
+          [8, 88, 14, 22], [24, 82, 10, 28], [36, 90, 16, 20],
+          [250, 86, 12, 24], [264, 78, 18, 32], [284, 92, 14, 18], [300, 84, 12, 26],
+        ];
+        for (const [bx, by, bw, bh] of buildings) {
+          rect(bx, by, bw, bh, PAL.city);
+          for (let wy = by + 3; wy < by + bh - 2; wy += 4) {
+            for (let wx = bx + 2; wx < bx + bw - 2; wx += 3) {
+              if ((wx + wy + Math.floor(now / 900)) % 5 !== 0) px(wx, wy, PAL.window);
+            }
+          }
+        }
+      }
+
+      function drawStreet() {
+        // Sidewalk
+        rect(0, 130, W, 50, PAL.sidewalk);
+        // Cobble texture
+        for (let y = 132; y < 178; y += 4) {
+          for (let x = (y % 8 === 0 ? 0 : 2); x < W; x += 6) {
+            rect(x, y, 4, 3, (x + y) % 12 === 0 ? PAL.sidewalkLt : PAL.sidewalkDk);
+            px(x, y, OUT);
+          }
+        }
+        // Curb
+        rect(0, 128, W, 3, PAL.curb);
+        rect(0, 127, W, 1, PAL.sidewalkLt);
+        // Potted plants
+        const pots = [12, 55, 300];
+        for (const px0 of pots) {
+          outlineRect(px0, 122, 8, 7, PAL.plantPot);
+          rect(px0 + 2, 116, 4, 6, PAL.plant);
+          px(px0 + 1, 118, PAL.plant);
+          px(px0 + 5, 117, "#3d8a4e");
+          px(px0 + 3, 114, "#4caf60");
+        }
+      }
+
+      function drawKiosk(now) {
+        const kx = KIOSK.x;
+        const ky = KIOSK.y;
+        // Awning / roof
+        outlineRect(kx - 4, ky + 8, KIOSK.w + 8, 8, "#5a3a48");
+        rect(kx - 2, ky + 10, KIOSK.w + 4, 3, "#7a4a58");
+        for (let ax = kx; ax < kx + KIOSK.w; ax += 6) {
+          rect(ax, ky + 14, 4, 2, ax % 12 === 0 ? "#8a5a68" : "#4a2a38");
+        }
+        // Body with brick/panel shading
+        outlineRect(kx, ky + 16, KIOSK.w, KIOSK.h - 12, PAL.kiosk);
+        for (let by = ky + 18; by < ky + KIOSK.h - 2; by += 5) {
+          for (let bx = kx + 2; bx < kx + KIOSK.w - 2; bx += 8) {
+            rect(bx, by, 7, 4, (bx + by) % 16 === 0 ? PAL.kioskLt : PAL.kioskDk);
+          }
+        }
+        rect(kx + 2, ky + 18, KIOSK.w - 4, 3, PAL.kioskLt);
+        rect(kx + 2, ky + KIOSK.h - 4, KIOSK.w - 4, 3, "#1e2838");
+        // Shadow under kiosk
+        rect(kx + 4, 152, KIOSK.w - 6, 3, "rgba(20,16,32,0.45)");
+
+        // Signboard
+        outlineRect(kx + 6, ky - 2, KIOSK.w - 12, 16, PAL.signBg);
+        rect(kx + 8, ky, KIOSK.w - 16, 2, "#2a3550");
+        drawText("PURIFICADORA", kx + 12, ky + 4, PAL.signText, 1);
+        // Blinking status lights
+        const blink = Math.floor(now / 400) % 2 === 0;
+        outlineRect(kx + 10, ky + 1, 3, 3, blink ? PAL.ledGreen : PAL.ledOff);
+        outlineRect(kx + KIOSK.w - 16, ky + 1, 3, 3, !blink ? PAL.ledAmber : PAL.ledOff);
+        outlineRect(kx + KIOSK.w - 12, ky + 1, 3, 3, blink ? PAL.phoneGlow : PAL.ledOff);
+
+        // Small subtitle pixels CoDi
+        drawText("CODI 0%", kx + 42, ky + 18, "#94a3b8", 1);
+
+        // Window recess
+        outlineRect(kx + 6, ky + 28, KIOSK.w - 12, 56, "#12182a");
+        rect(kx + 8, ky + 30, KIOSK.w - 16, 2, "#0a0e18");
+
+        // Raw water tank
+        const tankX = kx + 10;
+        const tankY = ky + 32;
+        outlineRect(tankX, tankY, 22, 26, "#2a4050");
+        rect(tankX + 1, tankY + 1, 20, 3, "#3a6070");
+        const bob = Math.sin(now / 700) * 1.5;
+        const waterTop = tankY + 9 + Math.floor(bob);
+        rect(tankX + 2, waterTop, 18, tankY + 24 - waterTop, PAL.water);
+        for (let i = 0; i < 5; i++) {
+          px(tankX + 3 + i * 3, waterTop - ((Math.floor(now / 200) + i) % 2), PAL.waterLt);
+        }
+        rect(tankX + 3, tankY + 3, 2, 8, "rgba(255,255,255,0.25)");
+        // Pipe from tank to filters
+        rect(tankX + 22, tankY + 14, 6, 2, "#64748b");
+
+        // Filter cartridges
+        const filters = [
+          { x: kx + 38, c: PAL.filter1 },
+          { x: kx + 52, c: PAL.filter2 },
+          { x: kx + 66, c: PAL.filter3 },
+        ];
+        for (let fi = 0; fi < filters.length; fi++) {
+          const f = filters[fi];
+          outlineRect(f.x, ky + 34, 10, 22, f.c);
+          rect(f.x + 2, ky + 36, 6, 3, PAL.kioskLt);
+          rect(f.x + 1, ky + 54, 8, 2, "#94a3b8");
+          const by = ky + 52 - ((Math.floor(now / 180) + fi * 5) % 16);
+          if (by > ky + 36 && by < ky + 54) {
+            px(f.x + 3 + (fi % 2), by, PAL.waterLt);
+            px(f.x + 6, by + 3, "#a5f3fc");
+          }
+          if (fi < 2) rect(f.x + 10, ky + 44, 4, 2, "#64748b");
+        }
+
+        // UV chamber
+        const uvX = kx + 10;
+        const uvY = ky + 66;
+        outlineRect(uvX, uvY, 100, 10, PAL.uvOff);
+        if (uvOn) {
+          const pulse = 0.55 + 0.45 * Math.sin(now / 180);
+          rect(uvX + 2, uvY + 2, 96, 6, pulse > 0.7 ? PAL.uvHot : PAL.uvOn);
+          // Glow fringe
+          for (let gx = 0; gx < 96; gx += 4) {
+            px(uvX + 2 + gx, uvY + 1, PAL.uvHot);
+            px(uvX + 2 + gx, uvY + 8, "#7c3aed");
+          }
+        } else {
+          rect(uvX + 2, uvY + 2, 96, 6, "#2a2448");
+        }
+
+        // Dispensing bay
+        const bx = BAY.x;
+        const by = BAY.y;
+        outlineRect(bx, by, BAY.w, BAY.h, PAL.bay);
+        // Grate
+        rect(bx + 4, by + BAY.h - 8, BAY.w - 8, 5, PAL.kioskDk);
+        for (let g = 0; g < 5; g++) {
+          rect(bx + 6 + g * 8, by + BAY.h - 7, 5, 1, PAL.kioskLt);
+        }
+        // Nozzle
+        outlineRect(bx + 20, by + 4, 8, 10, PAL.kioskLt);
+        rect(bx + 18, by + 12, 12, 3, PAL.kiosk);
+
+        // Rinse spray
+        if (rinseOn) {
+          const sway = Math.floor(now / 80) % 3;
+          for (let i = 0; i < 6; i++) {
+            px(bx + 22 - 4 + sway + (i % 3) * 3, by + 16 + i * 2, PAL.waterLt);
+            px(bx + 24 + (i % 2), by + 16 + i * 2, "#a5f3fc");
+            px(bx + 26 + 2 - sway, by + 17 + i * 2, PAL.water);
+          }
+        }
+
+        // Water stream
+        if (streamOn) {
+          const pulse = Math.floor(now / 70) % 2;
+          rect(bx + 23, by + 15, 2 + pulse, 14, PAL.waterLt);
+          rect(bx + 22, by + 16, 4, 12, PAL.water);
+          // Splash particles
+          if (Math.random() < 0.45) {
+            splash.push({
+              x: bx + 22 + Math.random() * 6,
+              y: by + 28,
+              vx: (Math.random() - 0.5) * 1.2,
+              vy: -0.8 - Math.random(),
+              life: 12 + Math.random() * 10,
+            });
+          }
+        }
+
+        // Bay LED
+        let led = ledColor;
+        if (ledError) {
+          led = Math.floor(now / 280) % 2 === 0 ? PAL.ledRed : "#7f1d1d";
+        }
+        outlineRect(bx + BAY.w - 10, by + 4, 6, 6, led);
+        if (!ledError && (ledColor === PAL.ledGreen || ledColor === PAL.ledAmber)) {
+          px(bx + BAY.w - 8, by + 6, PAL.white);
+        }
+
+        // Alert bubble above kiosk on error
+        if (showAlert) {
+          const ax = kx + 56;
+          const ay = ky - 10;
+          outlineRect(ax, ay, 12, 12, PAL.alert);
+          drawText("!", ax + 4, ay + 3, PAL.white, 1);
+          // stem
+          px(ax + 5, ay + 12, PAL.alert);
+          px(ax + 6, ay + 13, PAL.alert);
+        }
+      }
+
+      function drawJug(jx, jy, fill, glowing = false) {
+        // Body trapezoid-ish
+        outlineRect(jx, jy + 4, 16, 22, PAL.jug);
+        rect(jx + 1, jy + 5, 2, 18, PAL.jugLt);
+        rect(jx + 13, jy + 6, 2, 16, PAL.jugDk);
+        // Cap / handle
+        outlineRect(jx + 4, jy, 8, 5, PAL.kioskLt);
+        rect(jx + 6, jy - 2, 4, 3, PAL.kiosk);
+        // Water fill from bottom
+        const maxH = 18;
+        const fh = Math.max(0, Math.min(1, fill)) * maxH;
+        if (fh > 0) {
+          const fy = jy + 24 - fh;
+          rect(jx + 2, fy, 12, fh, PAL.water);
+          rect(jx + 3, fy, 10, 1, PAL.waterLt);
+          if (glowing || fill > 0.95) {
+            rect(jx + 1, jy + 5, 14, 20, "rgba(103,232,249,0.12)");
+          }
+        }
+        // Label
+        px(jx + 7, jy + 14, OUT);
+      }
+
+      function drawCharacter(now) {
+        // Interpolate walk
+        if (walking) {
+          const t = Math.min(1, (now - walkStart) / walkDur);
+          const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          charX = walkFromX + (charTx - walkFromX) * ease;
+          charY = walkFromY + (charTy - walkFromY) * ease;
+          walkFrame = Math.floor(now / 100) % 4;
+          if (t >= 1) walking = false;
+        } else {
+          walkFrame = 0;
+          breath = Math.sin(now / 450) * 0.8;
+        }
+
+        const cx = Math.round(charX);
+        const cy = Math.round(charY + (walking ? 0 : breath));
+
+        // Ground shadow
+        rect(cx + 1, 150, 16, 3, "rgba(20,16,32,0.4)");
+
+        // Legs (4-frame walk) — visible below the skirt
+        const legOff = walking
+          ? [
+              [[-1, 0], [1, 0]],
+              [[-2, -1], [2, 1]],
+              [[-1, 0], [1, 0]],
+              [[2, 1], [-2, -1]],
+            ][walkFrame]
+          : [[0, 0], [0, 0]];
+        outlineRect(cx + 4 + legOff[0][0], cy + 25 + legOff[0][1], 3, 6, PAL.skin);
+        rect(cx + 3 + legOff[0][0], cy + 30 + legOff[0][1], 4, 3, PAL.shoe);
+        outlineRect(cx + 9 + legOff[1][0], cy + 25 + legOff[1][1], 3, 6, PAL.skin);
+        rect(cx + 9 + legOff[1][0], cy + 30 + legOff[1][1], 4, 3, PAL.shoe);
+
+        // Long hair behind the body
+        rect(cx + 2, cy + 6, 3, 14, PAL.hair);
+        rect(cx + 1, cy + 10, 2, 8, PAL.hairLt);
+        rect(cx + 13, cy + 8, 2, 8, PAL.hair);
+
+        // Blouse
+        outlineRect(cx + 3, cy + 8, 12, 11, PAL.blouse);
+        rect(cx + 6, cy + 9, 6, 2, PAL.blouseDk);
+        rect(cx + 5, cy + 14, 8, 3, PAL.blouseDk);
+
+        // Skirt
+        outlineRect(cx + 2, cy + 17, 14, 8, PAL.skirt);
+        rect(cx + 3, cy + 18, 3, 6, PAL.skirtDk);
+        rect(cx + 1, cy + 23, 16, 3, PAL.skirt);
+
+        // Head
+        outlineRect(cx + 4, cy - 1, 10, 9, PAL.skin);
+        rect(cx + 5, cy, 8, 2, PAL.skinShade);
+        // Hair: volume, bangs, and side locks
+        rect(cx + 3, cy - 4, 12, 4, PAL.hair);
+        rect(cx + 5, cy - 4, 4, 1, PAL.hairLt);
+        rect(cx + 4, cy - 1, 10, 2, PAL.hair);
+        rect(cx + 3, cy + 1, 2, 7, PAL.hair);
+        rect(cx + 13, cy + 1, 2, 6, PAL.hair);
+        // Eyes
+        px(cx + 6, cy + 3, OUT);
+        px(cx + 11, cy + 3, OUT);
+        px(cx + 6, cy + 2, PAL.hair);
+        px(cx + 11, cy + 2, PAL.hair);
+        // Mouth
+        if (phase === "COMPLETADA" || phase === "COMPLETADA_EXIT") {
+          px(cx + 7, cy + 6, OUT);
+          px(cx + 8, cy + 7, OUT);
+          px(cx + 9, cy + 6, OUT);
+        } else if (phase === "ERROR") {
+          px(cx + 7, cy + 7, OUT);
+          px(cx + 8, cy + 6, OUT);
+          px(cx + 9, cy + 7, OUT);
+        } else {
+          px(cx + 7, cy + 6, OUT);
+          px(cx + 8, cy + 6, OUT);
+          px(cx + 9, cy + 6, OUT);
+        }
+
+        // Sleeve and arm toward the kiosk
+        rect(cx + 14, cy + 9, 4, 4, PAL.blouse);
+        outlineRect(cx + 15, cy + 12, 3, 8, PAL.skin);
+
+        // Phone
+        if (showPhone) {
+          outlineRect(cx + 18, cy + 8, 6, 10, PAL.phone);
+          rect(cx + 19, cy + 10, 4, 6, PAL.phoneGlow);
+          // Screen pulse
+          if (Math.floor(now / 300) % 2 === 0) px(cx + 20, cy + 11, PAL.white);
+        }
+
+        // Held / carried jug
+        if (jugMode === "held" || jugMode === "carried") {
+          const jx = cx + (jugMode === "carried" ? 18 : 18);
+          const jy = cy + (jugMode === "carried" ? 4 : 8);
+          drawJug(jx, jy, jugMode === "carried" ? Math.max(jugFill, 1) : jugFill, jugMode === "carried");
+        }
+
+        // Alert over character too when error
+        if (showAlert && phase === "ERROR") {
+          outlineRect(cx + 16, cy - 14, 10, 10, PAL.alert);
+          drawText("!", cx + 19, cy - 11, PAL.white, 1);
+        }
+      }
+
+      function drawBayJug() {
+        if (jugMode !== "bay") return;
+        drawJug(BAY.x + 16, BAY.y + 12, jugFill, jugFill > 0.95);
+      }
+
+      function drawSplash() {
+        splash = splash.filter((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.12;
+          p.life -= 1;
+          if (p.life <= 0) return false;
+          px(Math.round(p.x), Math.round(p.y), p.life > 6 ? PAL.waterLt : PAL.water);
+          return true;
+        });
+      }
+
+      function drawPopups(now) {
+        pops = pops.filter((p) => {
+          const age = now - p.born;
+          if (age > p.life) return false;
+          const rise = age / 40;
+          const alphaFade = age > p.life * 0.6;
+          const y = Math.round(p.y - rise);
+          const tw = textWidth(p.text, 1);
+          outlineRect(Math.round(p.x) - 2, y - 2, tw + 4, 11, alphaFade ? "#0a3d32" : "#064e3b");
+          drawText(p.text, Math.round(p.x), y, p.color, 1);
+          return true;
+        });
+      }
+
+      function frame(now) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, W, H);
+        drawSky(now);
+        drawStreet();
+        drawKiosk(now);
+        drawBayJug();
+        drawCharacter(now);
+        drawSplash();
+        drawPopups(now);
+        // Soft vignette corners as pixels
+        for (let i = 0; i < 6; i++) {
+          rect(0, i, W, 1, `rgba(20,16,32,${0.08 + i * 0.02})`);
+        }
+        loopRaf = requestAnimationFrame(frame);
+      }
+
+      function setPhase(next) {
+        if (next === "PAGADA") next = "DISPENSANDO";
+        const prev = phase;
+        phase = next;
+        clearTimers();
+        showPhone = false;
+        showAlert = false;
+        streamOn = false;
+        rinseOn = false;
+        uvOn = false;
+
+        if (next === "INICIAL") {
+          moveChar("INICIAL");
+          setLed(PAL.ledOff);
+          jugMode = "held";
+          jugFill = 0;
+          updateFillUI(0, targetLitros, 0);
+        } else if (next === "SELECCIONADO") {
+          moveChar("SELECCIONADO", true);
+          setLed(PAL.ledAmber);
+          jugMode = "held";
+          later(() => {
+            jugMode = "bay";
+            jugFill = 0;
+          }, 700);
+        } else if (next === "PENDIENTE") {
+          moveChar("PENDIENTE");
+          showPhone = true;
+          setLed(PAL.ledAmber);
+          jugMode = "bay";
+        } else if (next === "DISPENSANDO") {
+          moveChar("DISPENSANDO");
+          showPhone = false;
+          setLed(PAL.ledGreen);
+          uvOn = true;
+          jugMode = "bay";
+          if (prev !== "DISPENSANDO") {
+            spawnPopup("-$0.01 CODI ✓", charX - 4, charY - 18, PAL.phoneGlow);
+          }
+        } else if (next === "COMPLETADA") {
+          showPhone = false;
+          streamOn = false;
+          rinseOn = false;
+          uvOn = false;
+          setLed(PAL.ledGreen);
+          jugMode = "carried";
+          jugFill = 1;
+          spawnPopup(`+${targetLitros}L LISTO!`, charX - 2, charY - 20, PAL.popup);
+          later(() => {
+            moveChar("COMPLETADA_EXIT", true);
+          }, 600);
+        } else if (next === "ERROR") {
+          moveChar("ERROR");
+          showAlert = true;
+          setLed(PAL.ledRed, true);
+          showPhone = false;
+          streamOn = false;
+          rinseOn = false;
+          uvOn = false;
+        }
+      }
+
+      function setStandby() {
+        setLed(PAL.ledAmber);
+        uvOn = false;
+        streamOn = false;
+        rinseOn = false;
+      }
+
+      function setPaid() {
+        setPhase("DISPENSANDO");
+      }
+
+      function setError(on) {
+        if (on) setPhase("ERROR");
+      }
+
+      function resetFill() {
+        if (fillRaf) cancelAnimationFrame(fillRaf);
+        fillRaf = null;
+        jugFill = 0;
+        streamOn = false;
+        rinseOn = false;
+        updateFillUI(0, targetLitros, 0);
+        el.hudTds.textContent = "—";
+        el.hudPh.textContent = "—";
+        el.hudFlujo.textContent = "—";
+        el.hudProgreso.textContent = "0%";
+      }
+
+      async function dispense(litros, incluirEnjuague) {
+        targetLitros = Number(litros) || 20;
+        setPhase("DISPENSANDO");
+        jugFill = 0;
+        updateFillUI(0, targetLitros, 0);
+
+        if (incluirEnjuague) {
+          rinseOn = true;
+          await delay(2000);
+          rinseOn = false;
+        }
+
+        streamOn = true;
+        uvOn = true;
+        const duration = Math.max(2800, targetLitros * 180);
+        const start = performance.now();
+        const flujoNom = +(targetLitros / (duration / 60000)).toFixed(1) || 8;
+
+        await new Promise((resolve) => {
+          const tick = (now) => {
+            const t = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - t, 2);
+            jugFill = eased;
+            updateFillUI(eased * targetLitros, targetLitros, flujoNom * (0.85 + 0.15 * Math.sin(t * Math.PI)));
+            if (t < 1) fillRaf = requestAnimationFrame(tick);
+            else {
+              streamOn = false;
+              jugFill = 1;
+              updateFillUI(targetLitros, targetLitros, 0);
+              resolve();
+            }
+          };
+          fillRaf = requestAnimationFrame(tick);
+        });
+      }
+
+      setPhase("INICIAL");
+      loopRaf = requestAnimationFrame(frame);
+
+      return { setPhase, setStandby, setPaid, setError, resetFill, dispense };
+    }
+
+
+    const twin = createDigitalTwin(document.getElementById("canvas-host"), {
+      onTelemetry(t) {
+        el.hudTds.textContent = `${t.tds} ppm`;
+        el.hudPh.textContent = t.ph.toFixed(1);
+        el.hudFlujo.textContent = `${t.flujo.toFixed(1)} L/min`;
+        el.hudProgreso.textContent = `${Math.round(t.progreso)}%`;
+      },
+    });
+
+    cargarEstado();
   </script>
 </body>
 </html>
