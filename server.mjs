@@ -587,6 +587,10 @@ app.get("/api/eventos", (req, res) => {
   });
 });
 
+app.get("/health", (_req, res) => {
+  res.json({ ok: true });
+});
+
 app.use(express.static("public"));
 const PORT = Number(process.env.PORT) || 3000;
 app.listen(PORT, "0.0.0.0", () => {
